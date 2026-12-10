@@ -613,11 +613,12 @@ dialog#descdlg::backdrop{background:rgba(0,19,72,.55)}
         </form>
         <div id="csent" hidden class="cwait"></div>
         <form id="cguestf" class="joinf" hidden autocomplete="off">
-          <b>Post as a guest</b>
+          <!-- door-1a 2026-12-10: shown at once (Mark: "easy entry to the chatroom") --><b>Join the chat: pick a screen name</b>
           <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
           <div class="jrow"><input name="screen_name" required maxlength="24" placeholder="Pick a screen name"></div>
           <label class="jagree"><input type="checkbox" name="agree" required> I will stick to facts and filings, disclose any position or pay to promote, and I accept that nothing I post is deleted and that my posts are marked unverified.</label>
           <div class="crow"><small>No email or phone needed. You stay signed in on this device. Guests cannot post links.</small><button class="btn" type="submit">Start posting</button></div>
+          <div class="crow"><small>Or use your email, or post under your real name:</small><span><button class="btn" type="button" onclick="document.getElementById('emailbtn').click()">Sign in by email</button> <button class="btn" type="button" onclick="document.getElementById('joinbtn').click()">Join verified</button></span></div>
         </form>
         <form id="cjoin" class="joinf" hidden autocomplete="on">
           <b>Join</b>
@@ -632,6 +633,7 @@ dialog#descdlg::backdrop{background:rgba(0,19,72,.55)}
           <textarea id="msg" maxlength="4000" placeholder="Write under your real name&hellip;"></textarea>
           <div class="crow"><small id="whoami"></small><button class="btn" id="postbtn" type="button">Post</button></div>
         </div>
+      <div id="k8door-slot"></div>
       </div>
     </section>
   </div>
@@ -1181,7 +1183,7 @@ dialog#descdlg::backdrop{background:rgba(0,19,72,.55)}
   function show(id) { ["cguest", "cemailf", "csent", "cguestf", "cjoin", "cwait", "cmember"].forEach(function (k) { var el = $(k); if (el) el.hidden = k !== id; }); }
   function showComposer() {
     var t = sess();
-    if (!t) { show("cguest"); return; }
+    if (!t) { show("cguestf"); return; }
     fetch(ROOM + "/api/me", { headers: { "x-session": t } }).then(function (r) { return r.json(); }).then(function (d) {
       if (d && d.signedIn && d.user && d.user.status === "member") {
         show("cmember"); $("whoami").textContent = "Posting as " + d.user.handle + ", under your real name";
@@ -1189,8 +1191,8 @@ dialog#descdlg::backdrop{background:rgba(0,19,72,.55)}
         show("cmember"); $("whoami").textContent = "Posting as " + d.user.handle + " (guest, unverified). Join verified to post links and more.";
       } else if (d && d.signedIn) {
         show("cwait"); $("cwait").innerHTML = "<b>Thank you, " + esc(d.user.handle) + ".</b> Mark Nejmeh reviews every member himself before their first post. You can read meanwhile; this box opens the moment you&rsquo;re approved.";
-      } else { try { localStorage.removeItem(SKEY); } catch (e) {} show("cguest"); }
-    }).catch(function () { show("cguest"); });
+      } else { try { localStorage.removeItem(SKEY); } catch (e) {} show("cguestf"); }
+    }).catch(function () { show("cguestf"); });
   }
   if ($("emailbtn")) $("emailbtn").addEventListener("click", function () { show("cemailf"); var n = $("cemailf").elements.email; if (n) n.focus(); });
   if ($("cemailf")) $("cemailf").addEventListener("submit", function (e) {
@@ -1458,5 +1460,6 @@ dialog#descdlg::backdrop{background:rgba(0,19,72,.55)}
 <script src="/via.js?v=1a" defer></script>
 <script src="/gift.js?v=1a" defer></script>
 <script src="https://read.realroofers.workers.dev/warn.js" defer></script>
+<script src="/door.js?v=1a" defer></script>
 </body>
 </html>
